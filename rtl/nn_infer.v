@@ -11,10 +11,7 @@ module nn_infer (
     output wire          busy
 );
 
-    // ------------------------------------------------
-    // FSM states
-    // ------------------------------------------------
-
+ 
     localparam IDLE          = 4'd0;
     localparam L1_BIAS_REQ   = 4'd1;
     localparam L1_BIAS_WAIT  = 4'd2;
@@ -30,17 +27,11 @@ module nn_infer (
 
     reg [3:0] state;
 
-    // ------------------------------------------------
-    // Counters
-    // ------------------------------------------------
-
+ 
     reg [4:0] hidden_idx;
     reg [3:0] output_idx;
     reg [5:0] input_idx;
 
-    // ------------------------------------------------
-    // Memories
-    // ------------------------------------------------
 
     reg [10:0] w1_addr;
     reg [4:0]  b1_addr;
@@ -93,9 +84,7 @@ module nn_infer (
         .data(b2_data)
     );
 
-    // ------------------------------------------------
-    // Input buffer
-    // ------------------------------------------------
+
 
     wire [15:0] pixel_data;
 
@@ -105,19 +94,11 @@ module nn_infer (
         .pixel(pixel_data)
     );
 
-    // ------------------------------------------------
-    // Hidden layer storage
-    // ------------------------------------------------
-
     reg signed [15:0] hidden [0:31];
 
-    // Output layer scores
     reg signed [15:0] output_scores [0:9];
 
-    // ------------------------------------------------
-    // MAC unit
-    // ------------------------------------------------
-
+  
     reg signed [15:0] mac_a;
     reg signed [15:0] mac_b;
 
@@ -131,9 +112,7 @@ module nn_infer (
 
     reg signed [31:0] accumulator;
 
-    // ------------------------------------------------
-    // Saturation function
-    // ------------------------------------------------
+ 
 
     function [15:0] saturate;
         input signed [31:0] value;
@@ -154,9 +133,6 @@ module nn_infer (
         end
     endfunction
 
-    // ------------------------------------------------
-    // MAC operand selection
-    // ------------------------------------------------
 
     always @(*) begin
 
@@ -175,9 +151,7 @@ module nn_infer (
 
     end
 
-    // ------------------------------------------------
-    // Memory address generation
-    // ------------------------------------------------
+   
 
     always @(*) begin
 
@@ -211,9 +185,6 @@ module nn_infer (
 
     end
 
-    // ------------------------------------------------
-    // Argmax
-    // ------------------------------------------------
 
     reg [159:0] scores_bus;
 
@@ -236,10 +207,6 @@ module nn_infer (
     );
 
     assign busy = (state != IDLE);
-
-    // ------------------------------------------------
-    // Main FSM
-    // ------------------------------------------------
 
     integer k;
 
@@ -269,9 +236,7 @@ module nn_infer (
 
             case (state)
 
-                // ------------------------------------
-                // Wait for start
-                // ------------------------------------
+             
 
                 IDLE: begin
 
@@ -287,9 +252,7 @@ module nn_infer (
 
                 end
 
-                // ------------------------------------
-                // First layer: read bias
-                // ------------------------------------
+            
 
                 L1_BIAS_REQ: begin
                     state <= L1_BIAS_WAIT;
@@ -306,9 +269,6 @@ module nn_infer (
 
                 end
 
-                // ------------------------------------
-                // First layer: multiply and accumulate
-                // ------------------------------------
 
                 L1_MAC_REQ: begin
                     state <= L1_MAC_WAIT;
@@ -328,9 +288,6 @@ module nn_infer (
 
                 end
 
-                // ------------------------------------
-                // First layer: shift, saturate, ReLU
-                // ------------------------------------
 
                 L1_FINISH: begin
 
@@ -359,9 +316,7 @@ module nn_infer (
 
                 end
 
-                // ------------------------------------
-                // Second layer: read bias
-                // ------------------------------------
+          
 
                 L2_BIAS_REQ: begin
                     state <= L2_BIAS_WAIT;
@@ -378,9 +333,6 @@ module nn_infer (
 
                 end
 
-                // ------------------------------------
-                // Second layer: multiply and accumulate
-                // ------------------------------------
 
                 L2_MAC_REQ: begin
                     state <= L2_MAC_WAIT;
@@ -400,9 +352,7 @@ module nn_infer (
 
                 end
 
-                // ------------------------------------
-                // Second layer: store output score
-                // ------------------------------------
+             
 
                 L2_FINISH: begin
 
@@ -421,10 +371,6 @@ module nn_infer (
                     end
 
                 end
-
-                // ------------------------------------
-                // Final prediction
-                // ------------------------------------
 
                 ARGMAX_STATE: begin
 
